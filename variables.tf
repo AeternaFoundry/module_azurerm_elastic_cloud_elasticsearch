@@ -42,6 +42,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.elastic_cloud_elasticsearches : (
+        can(regex("^[a-zA-Z0-9_-]{2,32}$", v.name))
+      )
+    ])
+    error_message = "must be between 2 and 32 characters in length, can only contain alphanumeric characters, underscore and hyphen symbols"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_cloud_elasticsearches : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -66,6 +74,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.elastic_cloud_elasticsearches : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_cloud_elasticsearches : (
         v.logs == null || (v.logs.filtering_tag == null || alltrue([for item in v.logs.filtering_tag : (length(item.name) > 0)]))
       )
     ])
@@ -82,11 +98,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.elastic_cloud_elasticsearches : (
+        v.logs == null || (v.logs.filtering_tag == null || alltrue([for item in v.logs.filtering_tag : (contains(["Exclude", "Include"], item.action))]))
+      )
+    ])
+    error_message = "must be one of: Exclude, Include"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_cloud_elasticsearches : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
